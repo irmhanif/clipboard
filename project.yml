@@ -1,0 +1,94 @@
+# project.yml — XcodeGen project specification
+# Install XcodeGen: brew install xcodegen
+# Generate project:  xcodegen generate   (run from this directory)
+
+name: ClipboardManager
+
+options:
+  bundleIdPrefix: com.yourteam           # ← change to your Team / reverse-domain prefix
+  deploymentTarget:
+    macOS: "12.0"
+  minimumXcodeVersion: "15.0"
+  defaultConfig: Debug
+  xcodeVersion: "15.0"
+  # Ensures only macOS sources / settings are generated
+  createIntermediateGroups: true
+
+configs:
+  Debug:   debug
+  Release: release
+
+settings:
+  base:
+    SDKROOT:                     macosx
+    SUPPORTED_PLATFORMS:         macosx
+    MACOSX_DEPLOYMENT_TARGET:    "12.0"
+    SWIFT_VERSION:               "5.9"
+    # Remove any multi-platform residue that Xcode might inject
+    TARGETED_DEVICE_FAMILY:      ""
+
+targets:
+  ClipboardManager:
+    type:     application
+    platform: macOS
+
+    deploymentTarget: "12.0"
+
+    # ── Source groups ───────────────────────────────────────────────────────
+    sources:
+      - path: App
+        type: group
+      - path: Models
+        type: group
+      - path: Managers
+        type: group
+      - path: ViewModels
+        type: group
+      - path: Views
+        type: group
+      - path: Utilities
+        type: group
+
+    # ── Resource bundles ────────────────────────────────────────────────────
+    resources:
+      - path: Resources/ClipboardManager.xcdatamodeld
+
+    # ── Entitlements ────────────────────────────────────────────────────────
+    entitlements:
+      path: ClipboardManager.entitlements
+
+    # ── Linked frameworks (Carbon for hotkeys) ──────────────────────────────
+    dependencies:
+      - sdk: Carbon.framework
+
+    # ── Build settings ──────────────────────────────────────────────────────
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER:   com.yourteam.ClipboardManager  # ← change me
+        PRODUCT_NAME:                ClipboardManager
+        INFOPLIST_FILE:              ""         # no Info.plist file — SwiftUI generates it
+        GENERATE_INFOPLIST_FILE:     YES
+        INFOPLIST_KEY_NSHumanReadableDescription:  "Clipboard history manager"
+        INFOPLIST_KEY_LSUIElement:   YES        # hides the Dock icon at launch
+        INFOPLIST_KEY_CFBundleDisplayName: "Clipboard Manager"
+        CODE_SIGN_STYLE:             Automatic
+        DEVELOPMENT_TEAM:            ""         # ← set your Team ID here
+
+        # macOS-only — remove any iOS/visionOS residue
+        SDKROOT:                     macosx
+        SUPPORTED_PLATFORMS:         macosx
+        MACOSX_DEPLOYMENT_TARGET:    "12.0"
+
+        # ARC + Swift
+        CLANG_ENABLE_OBJC_ARC:       YES
+        SWIFT_VERSION:               "5.9"
+        ENABLE_HARDENED_RUNTIME:     YES        # required for notarisation
+
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL:  "-Onone"
+          DEBUG_INFORMATION_FORMAT:  dwarf-with-dsym
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL:  "-O"
+          DEBUG_INFORMATION_FORMAT:  dwarf-with-dsym
+          ENABLE_TESTABILITY:        NO

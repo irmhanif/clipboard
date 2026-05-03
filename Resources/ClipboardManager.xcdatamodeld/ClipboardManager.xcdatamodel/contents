@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel"
+       documentVersion="1.0"
+       lastSavedToolsVersion="22757"
+       systemVersion="22F82"
+       minimumToolsVersion="Automatic"
+       sourceLanguage="Swift"
+       userDefinedModelVersionIdentifier="">
+
+    <!--
+        Entity:  ClipItemMO
+        Codegen: Manual/None  (subclass files are hand-written)
+        Syncable: YES         (required for NSPersistentCloudKitContainer)
+
+        ALL attributes are optional="YES" — CloudKit cannot replicate non-optional
+        scalar attributes, so every field must be nullable at the model level.
+        The hand-written ClipItemMO+CoreDataProperties.swift adds the @NSManaged
+        declarations; isPinned uses usesScalarValueType="YES" for a native Bool
+        property while still being optional at the storage level.
+    -->
+    <entity name="ClipItemMO"
+            representedClassName="ClipItemMO"
+            syncable="YES"
+            codeGenerationType="none">
+
+        <!-- Primary key -->
+        <attribute name="id"
+                   optional="YES"
+                   attributeType="UUID"
+                   usesScalarValueType="NO"/>
+
+        <!-- Clipboard content (text / "[Image]" sentinel for binary entries) -->
+        <attribute name="content"
+                   optional="YES"
+                   attributeType="String"/>
+
+        <!-- ClipType.rawValue  ("text" | "image" | "link" | "code") -->
+        <attribute name="typeRaw"
+                   optional="YES"
+                   attributeType="String"/>
+
+        <!-- Creation / capture timestamp -->
+        <attribute name="timestamp"
+                   optional="YES"
+                   attributeType="Date"
+                   usesScalarValueType="NO"/>
+
+        <!-- User-pinned flag — scalar Bool, defaults to NO -->
+        <attribute name="isPinned"
+                   optional="YES"
+                   attributeType="Boolean"
+                   defaultValueString="NO"
+                   usesScalarValueType="YES"/>
+
+        <!-- Sensitive flag — blurs row, future: route to local-only store -->
+        <attribute name="isSensitive"
+                   optional="YES"
+                   attributeType="Boolean"
+                   defaultValueString="NO"
+                   usesScalarValueType="YES"/>
+
+        <!-- Comma-separated tag list; nil when no tags -->
+        <attribute name="tagsRaw"
+                   optional="YES"
+                   attributeType="String"/>
+
+        <!-- SHA-256 hex digest of raw content bytes; used for duplicate detection -->
+        <attribute name="contentHash"
+                   optional="YES"
+                   attributeType="String"/>
+
+        <!--
+            Binary image data (TIFF).
+            allowsExternalBinaryDataStorage="YES" — Core Data stores blobs
+            ≥ 1 MB in separate files to keep the SQLite WAL fast.
+        -->
+        <attribute name="imageData"
+                   optional="YES"
+                   attributeType="Binary"
+                   allowsExternalBinaryDataStorage="YES"/>
+
+    </entity>
+
+</model>
